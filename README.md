@@ -1,12 +1,17 @@
-# telegram-telegraph-bot
+# Telegram Telegraph Bot
 
+A simple Telegram bot that posts your messages to [telegra.ph](https://telegra.ph).
 
-telegram-telegraph-bot/
-  ├── bot_telegraph_poster.py   # 你的主程序
-  ├── requirements.txt          # 依赖列表
-  ├── .env.example              # 环境变量示例（不要上传真实 token）
-  └── README.md                 # 简单说明
+## Features
 
-# 把这个文件复制为 .env，然后填入你自己的值
-TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
-TELEGRAPH_ACCESS_TOKEN=your_telegraph_access_token_here
+- Send plain text → each line becomes a paragraph on Telegraph
+- Use `/md` command to send Markdown → converted to HTML and posted to Telegraph
+- Returns the Telegraph URL after publishing
+
+## Setup
+
+1. Clone this repository:
+
+```bash
+git clone https://github.com/yourname/telegram-telegraph-bot.git
+cd telegram-telegraph-bot
