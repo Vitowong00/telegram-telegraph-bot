@@ -22,6 +22,7 @@ from telegram.ext import (
     MessageHandler,
     ContextTypes,
     filters,
+    Defaults,
 )
 
 # --------- 基础初始化 ---------
@@ -389,10 +390,11 @@ async def handle_unsupported_message(
 
 # --------- 主入口 ---------
 def main() -> None:
+    defaults = Defaults(parse_mode=ParseMode.HTML)
     application = (
         ApplicationBuilder()
         .token(TELEGRAM_BOT_TOKEN)
-        .parse_mode(ParseMode.HTML)
+        .defaults(defaults)
         .build()
     )
 
