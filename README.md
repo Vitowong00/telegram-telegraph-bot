@@ -52,25 +52,24 @@ venv\Scripts\activate  # Windows
 
 ```bash
 pip install -r requirements.txt
-pip install lxml_html_clean  # 额外依赖，必须安装
 ```
 
 **依赖说明：**
-- `python-telegram-bot==21.6`（推荐升级到 22.6+ 以支持 Python 3.14）
+- `python-telegram-bot>=22.6`（已验证 22.8 + Python 3.14）
 - `html-telegraph-poster==0.5.0`
 - `python-dotenv==1.0.1`
 - `markdown==3.6`
 - `readability-lxml==0.8.1`
 - `html2text==2024.2.26`
 - `requests==2.32.3`
-- `lxml_html_clean`（必须额外安装）
+- `lxml_html_clean`（已写入 requirements.txt）
 
 ### 4. 创建 Telegram Bot
 
 1. 在 Telegram 中找到 [@BotFather](https://t.me/BotFather)
 2. 发送 `/newbot` 命令
 3. 按提示设置 Bot 名称和用户名
-4. 获取 Bot Token（格式：`123456789:ABCdefGHIjklMNOpqrsTUVwxyz`）
+4. 获取 Bot Token（格式：`<数字>:<字母数字串>`）
 
 ### 5. 获取 Telegraph Access Token
 
@@ -99,9 +98,12 @@ TELEGRAPH_ACCESS_TOKEN=你的_Telegraph_Access_Token
 
 **示例：**
 ```env
-TELEGRAM_BOT_TOKEN=xxxxxxxxxxxxxxxx
-TELEGRAPH_ACCESS_TOKEN=xxxxxxxxxxx
+TELEGRAM_BOT_TOKEN=YOUR_TELEGRAM_BOT_TOKEN
+TELEGRAPH_ACCESS_TOKEN=YOUR_TELEGRAPH_ACCESS_TOKEN
+FREEIMAGE_API_KEY=YOUR_FREEIMAGE_API_KEY
 ```
+
+`FREEIMAGE_API_KEY` 用于图片转存；请自行配置，仓库不包含真实密钥。
 
 ### 7. 启动 Bot
 
@@ -211,9 +213,17 @@ RuntimeError: Cannot close a running event loop
 ```
 
 **解决方案：**
-升级 `python-telegram-bot` 到 22.6+：
+使用 `requirements.txt` 中的 `python-telegram-bot>=22.6`（推荐 22.8+）：
 ```bash
-pip install --upgrade python-telegram-bot
+pip install -U "python-telegram-bot>=22.6"
+```
+
+如果 venv 是从旧路径迁移过来的，建议直接重建：
+```bash
+rm -rf venv
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 
 ### Q4: 网页抓取失败
@@ -247,8 +257,26 @@ nohup python3 bot_telegraph_poster.py > bot.log 2>&1 &
 ### 方案 1：nohup 后台运行（本地）
 适合临时使用，电脑关机后会停止。
 
-### 方案 2：systemd/launchd 服务（本地）
-适合本地长期运行，开机自启。
+### 方案 2：macOS launchd 服务（本地，推荐本机用）
+适合 Mac 长期运行：登录自启，进程挂了会自动拉起。
+
+```bash
+# 安装并启动
+./scripts/launchd.sh install
+
+# 常用命令
+./scripts/launchd.sh status
+./scripts/launchd.sh restart
+./scripts/launchd.sh stop
+./scripts/launchd.sh logs
+./scripts/launchd.sh uninstall
+```
+
+服务名：`com.vitoluck.telegram-telegraph-bot`
+plist：`~/Library/LaunchAgents/com.vitoluck.telegram-telegraph-bot.plist`
+日志：项目目录下 `bot.log`
+
+> 注意：这是“登录用户级”自启。电脑关机 / 没登录时不会跑；Mac 睡眠时网络也可能断一会儿。
 
 ### 方案 3：云服务器部署（推荐）
 适合生产环境，24小时不间断运行。
@@ -257,9 +285,9 @@ nohup python3 bot_telegraph_poster.py > bot.log 2>&1 &
 
 ## 技术栈
 
-- **Telegram Bot API**: python-telegram-bot 22.6+
+- **Telegram Bot API**: python-telegram-bot 22.8+（兼容 Python 3.14）
 - **Telegraph API**: html-telegraph-poster 0.5.0
-- **网页解析**: readability-lxml, html2text
+- **网页解析**: readability-lxml, html2text, lxml_html_clean
 - **Markdown 转换**: markdown 3.6
 - **HTTP 请求**: requests 2.32.3
 
