@@ -4,10 +4,12 @@ import json
 import logging
 import os
 import re
+import threading
 import warnings
 from datetime import datetime
 from functools import wraps
 from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from typing import Optional
 from urllib.parse import urljoin, urlsplit
@@ -855,8 +857,39 @@ async def safe_reply_text(message, text: str, *, retries: int = 3, **kwargs):
     raise last_err  # type: ignore[misc]
 
 
+# --------- Render 健康检查 HTTP 服务 ---------
+class _HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path.rstrip("/") != "/health":
+            self.send_error(404)
+            return
+        body = b"ok\n"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args) -> None:
+        logger.info("Health check: %s", format % args)
+
+
+def start_health_server() -> ThreadingHTTPServer:
+    port = int(os.getenv("PORT", "8000"))
+    server = ThreadingHTTPServer(("0.0.0.0", port), _HealthHandler)
+    thread = threading.Thread(
+        target=server.serve_forever,
+        name="health-http-server",
+        daemon=True,
+    )
+    thread.start()
+    logger.info("Health check server listening on 0.0.0.0:%s", port)
+    return server
+
+
 # --------- 主入口 ---------
 def main() -> None:
+    start_health_server()
     defaults = Defaults(parse_mode=ParseMode.HTML)
     application = (
         ApplicationBuilder()
